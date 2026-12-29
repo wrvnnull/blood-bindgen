@@ -96,3 +96,23 @@ def test_warn_on_unchecked_emits_warning_annotations(tmp_path):
     assert code == 0
     assert lines[0].startswith("::warning file=x.blood,line=3::L.h: "), lines
     assert lines[1] == "1 correct, 0 incorrect, 1 unchecked"
+
+
+def test_fail_on_unchecked_fails_on_unchecked_declarations(tmp_path):
+    (tmp_path / "x.h").write_text("int f(int a);\n")
+    (tmp_path / "x.blood").write_text("extern service L {\n    fn f(a: i32) -> i32\n    fn h()\n}\n")
+    code, lines = step(tmp_path, "x.blood")
+    assert code == 0
+    assert lines[-1] == "1 correct, 0 incorrect, 1 unchecked"
+    code, lines = step(tmp_path, "x.blood", extra_env={"FAIL_ON_UNCHECKED": "TRUE"})
+    assert code == 1
+    assert lines[-1] == "1 correct, 0 incorrect, 1 unchecked"
+
+
+
+
+
+
+
+
+
