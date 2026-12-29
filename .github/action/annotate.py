@@ -61,6 +61,8 @@ def main():
         bindings, options = (shlex.split(os.environ[name]) for name in ("BINDINGS", "ARGS"))
     except ValueError as e:
         fail(f"usage error. {e} in `bindings` or `args`. Quote a name with a quote or a backslash in it")
+        if os.environ.get("FAIL_ON_UNCHECKED", "").strip().lower() == "true":
+        options.append("--fail-on-unchecked")
     command = [sys.executable, "-P", "-m", "blood_bindgen", "check", os.environ["HEADER"], *bindings, *options]
     r = subprocess.run(command, stdout=subprocess.PIPE, text=True)
     if not r.stdout.startswith("{"):  # `--help`, or libclang crashed
